@@ -1,0 +1,31 @@
+{
+  "name": "explainthis-explorer",
+  "displayName": "ExplainThis",
+  "version": "0.2.0",
+  "publisher": "MarselOtska",
+  "description": "Explore the current workspace using your local ExplainThis CLI.",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.cjs",
+  "categories": [
+    "Visualization"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "explainthis.open",
+        "title": "ExplainThis: Explore Workspace"
+      }
+    ]
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MarselOtska/explainthis.git"
+  }
+}

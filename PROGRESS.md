@@ -1,3 +1,3 @@
-# Progress
+# v0.2.0 preview
 
-First explorer milestone. HTTP integration tests exercise the controlled Nest application. The lesson uses a scripted timeline. Public GitHub import, general runtime replay, full provider resolution and automated accessibility auditing are outstanding.
+Compiler-backed calls, static Nest route walks, interactive HTML, public GitHub import, local Ollama UI, six MCP tools, a capacity lab and experimental native parser adapters. VS Code launches an installed CLI. Runtime recording, arbitrary infrastructure editing and full application semantics remain open. Local verification uses a mock Ollama response and a packaged extension without an editor-host test.

@@ -71,3 +71,34 @@ test("CLI excludes ignored files, secrets and links without evaluating input", (
     fs.rmSync(root, { recursive: true });
   }
 });
+import { trace } from "../packages/analyzer/trace.ts";
+import { native } from "../packages/analyzer/native.js";
+test("decorator aliases, barrel imports, ambiguous method names, cycles and dynamic calls", () => {
+  const graph = analyze({
+    "api.ts":
+      "import { Controller as C, Get } from '@nestjs/common'; import { A as Service } from './barrel'; @C('api') class Api { constructor(private s:Service){} @Get('users') list(){this.s.run(); unknown.run()} }",
+    "barrel.ts": "export {A} from './a'",
+    "a.ts": "export class A{run(){this.run()}} class B{run(){}}",
+  });
+  const root = graph.symbols.find((s) => s.route === "GET /api/users")!;
+  assert.deepEqual(
+    trace(graph, root.id).map((s) => s.owner),
+    ["Api", "A"],
+  );
+  assert.equal(graph.edges.find((e) => e.call === "unknown.run")?.to, null);
+});
+for (const [file, body] of Object.entries({
+  "test.py": "def main(): return work()\ndef work(): return 1",
+  "test.go": "package main\nfunc main(){work()}\nfunc work(){}",
+  "test.rs": "fn main(){work();}\nfn work(){}",
+})) {
+  test(file + " syntax and same-file calls", () => {
+    const graph = analyze({});
+    native({ [file]: body }, graph);
+    assert.deepEqual(graph.errors, []);
+    assert.deepEqual(
+      trace(graph, graph.symbols[0].id).map((s) => s.name),
+      ["main", "work"],
+    );
+  });
+}

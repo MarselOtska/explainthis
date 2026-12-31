@@ -8,6 +8,7 @@ import ignore from "ignore";
 import { analyze } from "../../packages/analyzer/index.ts";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const args = process.argv.slice(2),
+  mcp = args[0] === "mcp" && args.shift(),
   demo = args.includes("--demo"),
   target = path.resolve(
     demo
@@ -45,7 +46,7 @@ function scan(p, key = "", rules = [], depth = 0) {
       );
   } else if (
     stat.isFile() &&
-    /\.[jt]sx?$/.test(p) &&
+    /\.(?:[jt]sx?|rs|go|py)$/.test(p) &&
     stat.size < 100000 &&
     size + stat.size < 1500000
   ) {
@@ -55,64 +56,71 @@ function scan(p, key = "", rules = [], depth = 0) {
 }
 scan(target);
 const data = { files, demo, name: path.basename(target), ...analyze(files) };
-if (args.includes("--json")) {
+if (Object.keys(files).some((f) => /\.(go|py|rs)$/.test(f)))
+  (await import("../../packages/analyzer/native.js")).native(files, data);
+if (mcp) {
+  await (await import("../mcp-server/index.js")).serve(data);
+} else if (args.includes("--json")) {
   console.log(JSON.stringify(data));
   process.exit();
 }
-console.log(
-  Object.keys(files).length,
-  "files,",
-  data.symbols.length,
-  "symbols",
-);
-const dir = root + "apps/web/dist/";
-if (!fs.existsSync(dir + "index.html")) throw Error("Run npm run build first");
-const server = http.createServer((req, res) => {
-  if (
-    req.headers.host !== "127.0.0.1:" + server.address().port ||
-    req.headers["sec-fetch-site"] === "cross-site"
-  ) {
-    res.writeHead(403);
-    return res.end();
-  }
-  res.setHeader("Cache-Control", "no-store");
-  const url = req.url;
-  if (url === "/project.json") {
-    res.setHeader("Content-Type", "application/json");
-    return res.end(JSON.stringify(data));
-  }
-  const file =
-    url === "/"
-      ? "index.html"
-      : /^\/assets\/[\w.-]+$/.test(url)
-        ? url.slice(1)
-        : "";
-  if (!file || !fs.existsSync(dir + file)) {
-    res.writeHead(404);
-    return res.end();
-  }
-  res.setHeader(
-    "Content-Type",
-    file.endsWith(".js")
-      ? "text/javascript"
-      : file.endsWith(".css")
-        ? "text/css"
-        : file.endsWith(".woff2")
-          ? "font/woff2"
-          : "text/html",
+if (!mcp) {
+  console.log(
+    Object.keys(files).length,
+    "files,",
+    data.symbols.length,
+    "symbols",
   );
-  fs.createReadStream(dir + file).pipe(res);
-});
-server.listen(Number(process.env.PORT || 0), "127.0.0.1", () => {
-  const url = "http://127.0.0.1:" + server.address().port;
-  console.log(url);
-  if (!args.includes("--no-open"))
-    spawn(
-      process.platform === "darwin"
-        ? "open"
-        : process.platform === "win32"
-          ? "explorer"
-          : "xdg-open",
-      [url],
-    ).on("error", () => console.log("Open the URL above"));
-});
+  const dir = root + "apps/web/dist/";
+  if (!fs.existsSync(dir + "index.html"))
+    throw Error("Run npm run build first");
+  const server = http.createServer((req, res) => {
+    if (
+      req.headers.host !== "127.0.0.1:" + server.address().port ||
+      req.headers["sec-fetch-site"] === "cross-site"
+    ) {
+      res.writeHead(403);
+      return res.end();
+    }
+    res.setHeader("Cache-Control", "no-store");
+    const url = req.url;
+    if (url === "/project.json") {
+      res.setHeader("Content-Type", "application/json");
+      return res.end(JSON.stringify(data));
+    }
+    const file =
+      url === "/"
+        ? "index.html"
+        : /^\/assets\/[\w.-]+$/.test(url)
+          ? url.slice(1)
+          : "";
+    if (!file || !fs.existsSync(dir + file)) {
+      res.writeHead(404);
+      return res.end();
+    }
+    res.setHeader(
+      "Content-Type",
+      file.endsWith(".js")
+        ? "text/javascript"
+        : file.endsWith(".css")
+          ? "text/css"
+          : file.endsWith(".woff2")
+            ? "font/woff2"
+            : "text/html",
+    );
+    fs.createReadStream(dir + file).pipe(res);
+  });
+  server.listen(Number(process.env.PORT || 0), "127.0.0.1", () => {
+    const url = "http://127.0.0.1:" + server.address().port;
+    console.log(url);
+    if (!args.includes("--no-open"))
+      spawn(
+        process.platform === "darwin"
+          ? "open"
+          : process.platform === "win32"
+            ? "explorer"
+            : "xdg-open",
+        [url],
+      ).on("error", () => console.log("Open the URL above"));
+  });
+}

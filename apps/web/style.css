@@ -590,3 +590,27 @@ textarea {
     transition: none !important;
   }
 }
+dialog {
+  max-height: 80dvh;
+  overflow: auto;
+  top: 7vh;
+  width: min(460px, 94vw);
+}
+dialog input {
+  background: #0b0d10;
+  padding: 10px;
+  width: 100%;
+}
+dialog textarea {
+  height: 110px;
+}
+.track {
+  min-width: 0;
+  overflow: auto;
+}
+.bars button {
+  min-width: 4px;
+}
+.toolbar label {
+  min-width: 0;
+}

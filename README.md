@@ -1,11 +1,35 @@
+<img src="docs/logo.svg" width="56" alt="">
+
 # ExplainThis
+
+[![Verify](https://github.com/MarselOtska/explainthis/actions/workflows/test.yml/badge.svg)](https://github.com/MarselOtska/explainthis/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/MarselOtska/explainthis)](https://github.com/MarselOtska/explainthis/releases)
+[![License](https://img.shields.io/badge/license-MIT-a3e635)](LICENSE)
+
+[Open the interactive demo](https://marselotska.github.io/explainthis/) · [Get the CLI and VSIX](https://github.com/MarselOtska/explainthis/releases/latest) · [Discussions](https://github.com/MarselOtska/explainthis/discussions)
+
 **See how your code actually works.**
 
 Follow a booking from HTTP input to notification and response. Break the database, try an unavailable room, or step backward through a successful request. Switch teaching levels while keeping the same selection.
 
 ![Eight simulated booking steps in ExplainThis](docs/booking.gif)
 
-## Run locally
+## Explore your project
+
+With Node 24, install the release tarball directly from GitHub.
+
+```sh
+npm install -g https://github.com/MarselOtska/explainthis/releases/download/v0.2.0/explainthis-0.2.0.tgz
+explainthis .
+```
+
+Select a **Static** route in the graph menu to walk through reachable calls. Switch to **Request flow** in the bundled demo for a scripted lesson. Choose **Open code** to import a public GitHub repository or paste a function. Export HTML to share a navigable explanation without source bodies.
+
+[Connect Claude Code or Codex](MCP.md) · [Install the VS Code launcher](apps/vscode/README.md) · [Language coverage](LANGUAGE_SUPPORT.md)
+
+The system design lab estimates queue growth and worker utilization. **Ask Ollama** sends selected code to a local model only on request. Use the local CLI for this feature, as browser origin restrictions can block requests from the hosted demo.
+
+## Run locally from source
 
 Use Node.js 24 and npm from the repository root.
 
@@ -34,7 +58,7 @@ Room 101 returns a $240 booking, 204 returns conflict, and 503 triggers a simula
 
 ## Scope
 
-Early preview. Static calls use unique-name candidates. The graph shows 24 nodes per page and the sidebar lists up to 200 filtered results. External imports and ambiguous calls may have no edge. No account, telemetry or AI key. Review [privacy](PRIVACY.md) before sharing.
+Early preview. TypeScript and JavaScript calls use compiler signatures. Experimental Python, Go and Rust support uses same-file name candidates. The graph shows 24 nodes per page and the sidebar lists up to 200 filtered results. External imports and ambiguous calls may have no edge. No account, telemetry or AI key. Review [privacy](PRIVACY.md) before sharing.
 
 [Architecture](ARCHITECTURE.md) · [Support](LANGUAGE_SUPPORT.md) · [Testing](TESTING.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Research](docs/research.md) · [Screenshot](docs/explorer.png)
 

@@ -1,3 +1,5 @@
+import { trace } from "../../packages/analyzer/trace";
+import { github, story, Tutor, Lab } from "./extras";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -243,22 +245,28 @@ function App({ initial }: { initial: Data }) {
     [flow, init] = useState<ReactFlowInstance>(),
     [folder, toggle] = useState(true),
     [full, expand] = useState(false);
+  const [repo, setRepo] = useState(""),
+    [status, message] = useState("");
+  const routes = p.symbols.filter((s) => s.route);
+  const route = routes.find((s) => s.id === view);
   const sim = view === "Request flow",
     imports = view === "Imports",
     files = Object.keys(p.files);
-  const items = sim
-    ? steps.map((s) => p.symbols.find((t) => t.name === s[0])!)
-    : imports
-      ? files.map((file) => ({
-          name: file.split("/").pop()!,
-          file,
-          line: 1,
-          end: p.files[file].split("\n").length,
-          id: file,
-          owner: "",
-          calls: [] as string[],
-        }))
-      : p.symbols;
+  const items = route
+    ? trace(p, route.id)
+    : sim
+      ? steps.map((s) => p.symbols.find((t) => t.name === s[0])!)
+      : imports
+        ? files.map((file) => ({
+            name: file.split("/").pop()!,
+            file,
+            line: 1,
+            end: p.files[file].split("\n").length,
+            id: file,
+            owner: "",
+            calls: [] as string[],
+          }))
+        : p.symbols;
   const item = items[index],
     last = sim ? [7, 2, 4][scenario] : items.length - 1,
     failed = sim && scenario > 0 && index === last;
@@ -291,6 +299,7 @@ function App({ initial }: { initial: Data }) {
     expand(false);
   }
   function change(v: string) {
+    search("");
     setView(v);
     go(0);
   }
@@ -329,9 +338,10 @@ function App({ initial }: { initial: Data }) {
         L(true);
         setTimeout(() => document.querySelector("input")?.focus(), 50);
       }
-      if (sim && e.key === "ArrowRight") go(Math.min(last, index + 1));
-      if (sim && e.key === "ArrowLeft") go(Math.max(0, index - 1));
-      if (sim && e.code === "Space") {
+      if ((sim || route) && e.key === "ArrowRight")
+        go(Math.min(last, index + 1));
+      if ((sim || route) && e.key === "ArrowLeft") go(Math.max(0, index - 1));
+      if ((sim || route) && e.code === "Space") {
         e.preventDefault();
         run();
       }
@@ -585,6 +595,9 @@ function App({ initial }: { initial: Data }) {
                   {s.name}
                 </button>
               ))}
+            <button className="paste" onClick={() => show("System design lab")}>
+              System design lab
+            </button>
             <button className="paste" onClick={() => show("Open project")}>
               <Plus />
               Open code
@@ -596,11 +609,17 @@ function App({ initial }: { initial: Data }) {
             <label>
               <Route />
               <select
+                style={{ maxWidth: "215px" }}
                 aria-label="Graph"
                 value={view}
                 onChange={(e) => change(e.target.value)}
               >
                 {p.demo && <option>Request flow</option>}
+                {routes.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.route} · Static
+                  </option>
+                ))}
                 <option>Calls</option>
                 <option>Imports</option>
               </select>
@@ -633,11 +652,16 @@ function App({ initial }: { initial: Data }) {
                 </>
               ) : (
                 <>
-                  Static · {items.length} {imports ? "files" : "symbols"}
+                  {route?.route} Static · {items.length}{" "}
+                  {imports ? "files" : "symbols"}
                 </>
               )}
               <small>
-                {sim ? "Simulated" : p.errors.length + " parse warnings"}
+                {sim
+                  ? "Simulated"
+                  : route
+                    ? "Reachable calls"
+                    : p.errors.length + " parse warnings"}
               </small>
             </div>
             <ReactFlow
@@ -686,7 +710,7 @@ function App({ initial }: { initial: Data }) {
                 <div className="intro">
                   <small className="type">
                     <Box />
-                    {sim ? steps[index][2] : item.owner || view}
+                    {sim ? steps[index][2] : item.owner || route?.route || view}
                   </small>
                   <h2>
                     {item.name}
@@ -705,9 +729,12 @@ function App({ initial }: { initial: Data }) {
                           : steps[index][[3, 4, 5, 6, 7][mode]]
                       : imports
                         ? "Static import specifiers from this file."
-                        : "Calls matched by unique name are candidates. Dynamic dispatch and aliases may be unresolved."}
+                        : "Static call graph. TypeScript uses compiler signatures. Python, Go and Rust use same-file name candidates. Dynamic calls may be unresolved."}
                   </p>
                 </div>
+                <button onClick={() => show("Local tutor")}>
+                  Ask Ollama ↗
+                </button>
                 <div className="source">
                   <button
                     title="Toggle entire file"
@@ -786,7 +813,7 @@ function App({ initial }: { initial: Data }) {
           </aside>
         )}
       </section>
-      {sim && (
+      {(sim || route) && (
         <footer>
           <div className="controls">
             <button title="Restart" onClick={() => go(0)}>
@@ -819,10 +846,14 @@ function App({ initial }: { initial: Data }) {
               <strong>
                 Step {index + 1} <span>/ {last + 1}</span>
               </strong>
-              {failed ? "Request failed" : steps[index][1]}
+              {route
+                ? "Static walkthrough · " + item.name
+                : failed
+                  ? "Request failed"
+                  : steps[index][1]}
             </div>
             <div className="bars">
-              {steps.slice(0, last + 1).map((s, k) => (
+              {items.slice(0, last + 1).map((s, k) => (
                 <button
                   key={k}
                   aria-label={"Step " + (k + 1)}
@@ -855,13 +886,54 @@ function App({ initial }: { initial: Data }) {
               <X />
             </button>
           </h4>
-          {modal === "Export SVG" ? (
+          {modal === "System design lab" ? (
+            <Lab />
+          ) : modal === "Local tutor" && item ? (
+            <Tutor
+              source={p.files[item.file]
+                .split("\n")
+                .slice(item.line - 1, item.end)
+                .join("\n")
+                .slice(0, 4000)}
+            />
+          ) : modal === "Export SVG" ? (
             <>
               <p>
                 Includes visible component names and connections. No source
                 bodies. Saved locally.
               </p>
               <button onClick={download}>Download SVG</button>
+              <button
+                disabled={!items.length}
+                onClick={() =>
+                  story(
+                    sim
+                      ? "Simulation · " + scenarios[scenario]
+                      : "Static · " + (route?.route || view),
+                    items
+                      .slice(page, Math.min(last + 1, page + 24))
+                      .map((s, k) => ({
+                        name: s.name,
+                        detail: sim
+                          ? scenario && k === last
+                            ? steps[k][8]
+                            : steps[k][3]
+                          : s.file +
+                            " · line " +
+                            s.line +
+                            " · " +
+                            s.calls.length +
+                            " calls",
+                      })),
+                  )
+                }
+              >
+                Download interactive HTML
+              </button>
+              <p>
+                HTML includes names, file paths and line numbers or simulated
+                lesson captions.
+              </p>
             </>
           ) : (
             <>
@@ -883,6 +955,37 @@ function App({ initial }: { initial: Data }) {
               >
                 Original project
               </button>
+              <p>
+                Public GitHub · up to 40 tracked JS/TS files. Requests go
+                directly to GitHub.
+              </p>
+              <input
+                aria-label="GitHub repository"
+                placeholder="owner/repository"
+                value={repo}
+                onChange={(e) => setRepo(e.target.value)}
+              />
+              <button
+                disabled={!repo || status === "Loading…"}
+                onClick={async () => {
+                  message("Loading…");
+                  try {
+                    const files = await github(repo.trim());
+                    const { analyze } =
+                      await import("../../packages/analyzer/index");
+                    const result = analyze(files);
+                    setP({ ...result, files, demo: false, name: repo });
+                    change(result.symbols.length ? "Calls" : "Imports");
+                    message("");
+                    show("");
+                  } catch (e) {
+                    message(String(e));
+                  }
+                }}
+              >
+                Import GitHub
+              </button>
+              <span role="status">{status}</span>
               <p>Paste TypeScript or JavaScript for local static analysis.</p>
               <textarea
                 value={paste}
@@ -913,13 +1016,14 @@ function App({ initial }: { initial: Data }) {
 }
 async function boot() {
   let data = demo;
-  try {
-    const r = await fetch("/project.json");
-    if (r.ok && r.headers.get("content-type")?.includes("application/json"))
-      data = await r.json();
-  } catch {
-    /* standalone demo */
-  }
+  if (location.hostname === "127.0.0.1")
+    try {
+      const r = await fetch("./project.json");
+      if (r.ok && r.headers.get("content-type")?.includes("application/json"))
+        data = await r.json();
+    } catch {
+      /* standalone demo */
+    }
   createRoot(document.getElementById("root")!).render(<App initial={data} />);
 }
 boot();
