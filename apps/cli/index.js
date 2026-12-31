@@ -62,9 +62,7 @@ if (mcp) {
   await (await import("../mcp-server/index.js")).serve(data);
 } else if (args.includes("--json")) {
   console.log(JSON.stringify(data));
-  process.exit();
-}
-if (!mcp) {
+} else {
   console.log(
     Object.keys(files).length,
     "files,",
