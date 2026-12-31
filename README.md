@@ -37,3 +37,9 @@ Room 101 returns a $240 booking, 204 returns conflict, and 503 triggers a simula
 Early preview. Static calls use unique-name candidates. The graph shows 24 nodes per page and the sidebar lists up to 200 filtered results. External imports and ambiguous calls may have no edge. No account, telemetry or AI key. Review [privacy](PRIVACY.md) before sharing.
 
 [Architecture](ARCHITECTURE.md) · [Support](LANGUAGE_SUPPORT.md) · [Testing](TESTING.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Research](docs/research.md) · [Screenshot](docs/explorer.png)
+
+## Contributors
+
+**[Marsel Otska](https://github.com/MarselOtska)** (@MarselOtska) · Project creator and maintainer
+
+Want to contribute? Start with the [contribution guide](CONTRIBUTING.md) or see [everyone who has contributed](https://github.com/MarselOtska/explainthis/graphs/contributors).
