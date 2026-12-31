@@ -1,7 +1,7 @@
 import { Insights } from "./insights";
 import { trace } from "../../packages/analyzer/trace";
 import { github, story, Tutor, Lab } from "./extras";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ReactFlow,
@@ -908,8 +908,8 @@ function App({ initial }: { initial: Data }) {
         </footer>
       )}
       {modal && (
-        <dialog
-          open
+        <Dialog
+          close={() => show("")}
           className={
             ["Insights", "System design lab"].includes(modal) ? "wide" : ""
           }
@@ -1048,9 +1048,40 @@ function App({ initial }: { initial: Data }) {
               </button>
             </>
           )}
-        </dialog>
+        </Dialog>
       )}
     </main>
+  );
+}
+// A modal <dialog>: the browser keeps the page behind it out of reach of the
+// keyboard, and close() gives the focus back to the button that opened it. React
+// removes the element without closing it, so the cleanup has to do that first.
+function Dialog({
+  className,
+  close,
+  children,
+}: {
+  className: string;
+  close: () => void;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className={className}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+    >
+      {children}
+    </dialog>
   );
 }
 async function boot() {
