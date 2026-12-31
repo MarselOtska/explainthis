@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import type { Files } from "../../packages/analyzer/index";
-export async function github(name: string) {
+export async function github(name: string, revision?: string) {
   if (!/^[\w-]+\/[\w.-]+$/.test(name) || name.endsWith("/.."))
     throw Error("Use owner/repository");
   const api = "https://api.github.com/repos/" + name;
@@ -17,7 +17,9 @@ export async function github(name: string) {
       );
     return res;
   }
-  const rev = (await (await get(api + "/commits/HEAD")).json()).sha;
+  if (revision && !/^[a-f0-9]{40}$/i.test(revision))
+    throw Error("Invalid revision");
+  const rev = revision ?? (await (await get(api + "/commits/HEAD")).json()).sha;
   const { tree } = await (
     await get(api + "/git/trees/" + rev + "?recursive=1")
   ).json();
@@ -61,7 +63,7 @@ export function story(
   scenes: { name: string; detail: string }[],
 ) {
   const json = JSON.stringify({ title, scenes }).replaceAll("<", "\\u003c");
-  const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ExplainThis</title><style>body{background:#0b0d10;color:#edf0f5;font:18px/1.6 system-ui;max-width:680px;margin:12vh auto;padding:24px;overflow-wrap:anywhere}small{color:#a3e635}button{background:#a3e635;border:none;padding:12px 20px;border-radius:8px;margin-right:8px}button:disabled{opacity:.5}</style><small></small><h1></h1><p></p><button>Previous</button><button>Next</button><script>const {title,scenes}=${json};let i=0;const [prev,next]=document.querySelectorAll('button');function render(){document.querySelector('small').textContent='ExplainThis · '+title+' · '+(i+1)+' / '+scenes.length;document.querySelector('h1').textContent=scenes[i].name;document.querySelector('p').textContent=scenes[i].detail;prev.disabled=i===0;next.disabled=i===scenes.length-1}prev.onclick=()=>{i--;render()};next.onclick=()=>{i++;render()};render()</script>`;
+  const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ExplainThis</title><style>body{background:#0b0d10;color:#edf0f5;font:18px/1.6 system-ui;max-width:680px;margin:12vh auto;padding:24px;overflow-wrap:anywhere}small{color:#a3e635}button{background:#a3e635;border:none;padding:12px 20px;border-radius:8px;margin-right:8px}button:disabled{opacity:.5}</style><small></small><h1></h1><p></p><button>Previous</button><button>Next</button><button>Play</button><progress style="display:block;width:100%;margin-top:24px;accent-color:#a3e635"></progress><script>const {title,scenes}=${json};let i=0;let timer;const [prev,next,play]=document.querySelectorAll('button');function render(){const bar=document.querySelector('progress');bar.max=scenes.length;bar.value=i+1;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelector('h1').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],350);document.querySelector('small').textContent='ExplainThis · '+title+' · '+(i+1)+' / '+scenes.length;document.querySelector('h1').textContent=scenes[i].name;document.querySelector('p').textContent=scenes[i].detail;prev.disabled=i===0;next.disabled=i===scenes.length-1}prev.onclick=()=>{i--;render()};next.onclick=()=>{i++;render()};function stop(){clearInterval(timer);timer=null;play.textContent='Play'}play.onclick=()=>{if(timer)return stop();if(i===scenes.length-1){i=0;render()}play.textContent='Pause';timer=setInterval(()=>{if(i===scenes.length-1)return stop();i++;render()},3500)};render()</script>`;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
   a.download = "explainthis.html";
@@ -128,22 +130,132 @@ export function Tutor({ source }: { source: string }) {
     </>
   );
 }
+import {
+  ReactFlow,
+  useNodesState,
+  useEdgesState,
+  addEdge,
+  Background,
+  MarkerType,
+} from "@xyflow/react";
+import {
+  components,
+  presets,
+  simulate,
+} from "../../packages/insights/simulation";
+function layout(types: number[]) {
+  const nodes = types.map((t, i) => ({
+    id: String(i),
+    position: { x: (i % 2) * 220, y: Math.floor(i / 2) * 116 },
+    data: { label: components[t] },
+  }));
+  const edges = nodes
+    .slice(1)
+    .map((n, i) => ({ id: "e" + i, source: String(i), target: n.id }));
+  return { nodes, edges };
+}
 export function Lab() {
-  const [v, set] = useState([100, 4, 50, 20, 0]);
-  const [r, w, d, h, f] = v,
-    capacity = (w * 1000) / (5 + d * (1 - h / 100)),
-    served = Math.min(r, capacity);
+  const [v, set] = useState([100, 4, 50, 20, 0, 2, 40, 0, 8]);
+  const [scenario, scenarioSet] = useState("Booking"),
+    [type, choose] = useState(5);
+  const [nodes, N, onNodesChange] = useNodesState(
+    layout(presets.Booking).nodes,
+  );
+  const [edges, E, onEdgesChange] = useEdgesState(
+    layout(presets.Booking).edges,
+  );
+  let results: ReturnType<typeof simulate> = [],
+    error = "";
+  try {
+    results = simulate(nodes, edges, v);
+  } catch (e) {
+    error = String(e);
+  }
+  function reset(name: string) {
+    const graph = layout(presets[name]);
+    N(graph.nodes);
+    E(graph.edges);
+    scenarioSet(name);
+  }
   return (
     <>
-      <p>Client → worker pool → cache → database</p>
-      {["Requests/s", "Workers", "Database ms", "Cache hit %", "Failure %"].map(
-        (l, i) => (
+      <nav>
+        <select
+          aria-label="System preset"
+          value={scenario}
+          onChange={(e) => reset(e.target.value)}
+        >
+          {Object.keys(presets).map((n) => (
+            <option key={n}>{n}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Component"
+          value={type}
+          onChange={(e) => choose(+e.target.value)}
+        >
+          {components.map((c, i) => (
+            <option value={i} key={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <button
+          onClick={() =>
+            N([
+              ...nodes,
+              {
+                id: crypto.randomUUID(),
+                data: { label: components[type] },
+                position: { x: 420, y: nodes.length * 25 },
+              },
+            ])
+          }
+        >
+          Add component
+        </button>
+        <button onClick={() => reset(scenario)}>Reset</button>
+      </nav>
+      <p>
+        Drag nodes to arrange. Connect a bottom port to a top port. Select and
+        press Delete to remove.
+      </p>
+      <div style={{ height: 245, background: "#0b0d10" }}>
+        <ReactFlow
+          key={scenario}
+          nodes={nodes}
+          edges={edges}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onConnect={(c) => E((old) => addEdge(c, old))}
+          deleteKeyCode={["Backspace", "Delete"]}
+          defaultEdgeOptions={{
+            markerEnd: { type: MarkerType.ArrowClosed },
+            animated: true,
+          }}
+          fitView
+        >
+          <Background />
+        </ReactFlow>
+      </div>
+      <div className="labcontrols">
+        {[
+          "Requests/s",
+          "Workers",
+          "Database ms",
+          "Cache hit %",
+          "Failure %",
+          "Network ms",
+          "Job ms",
+          "Retries",
+          "DB pool",
+        ].map((l, i) => (
           <label key={l}>
             {l}
             <input
               type="range"
-              min={i < 3 ? 1 : 0}
-              max={[1000, 30, 500, 100, 100][i]}
+              min={[1, 1, 1, 0, 0, 1, 1, 0, 1][i]}
+              max={[2000, 30, 500, 100, 100, 200, 500, 5, 100][i]}
               value={v[i]}
               onChange={(e) =>
                 set(v.map((x, j) => (j === i ? +e.target.value : x)))
@@ -151,18 +263,29 @@ export function Lab() {
             />
             {v[i]}
           </label>
-        ),
-      )}
-      <p>
-        Educational estimate · {(served * (1 - f / 100)).toFixed(1)} successes/s
-        · {(r - served).toFixed(1)} queued/s ·{" "}
-        {Math.min(100, (r / capacity) * 100).toFixed(1)}% busy
-      </p>
-      <p>
-        Each worker handles one request at a time. Service takes 5 ms plus
-        database time on a miss. Failures consume the same work. No retries or
-        network delay.
-      </p>
+        ))}
+      </div>
+      <h4>Educational estimates</h4>
+      {error && <p role="alert">{error}</p>}
+      {results.map((r) => (
+        <p key={r.id}>
+          <b>{r.role}</b> · {r.success.toFixed(1)} successes/s ·{" "}
+          {r.queue.toFixed(1)} queued/s · {r.busy.toFixed(1)}% busy · {r.ms}{" "}
+          ms/attempt · {r.lost.toFixed(1)} failures/s
+        </p>
+      ))}
+      <details>
+        <summary>Simulation assumptions</summary>
+        <p>
+          Each client emits the full load. Edges broadcast successes. Cache
+          misses continue downstream. Workers run one attempt at a time with 5
+          ms service plus network time, except caches (1 ms), databases (pool
+          and database delay) and background workers (job delay). Failures retry
+          independently up to the limit. Queue growth counts excess attempts per
+          second at steady state. No delivery guarantees, feedback loops or
+          stored backlog.
+        </p>
+      </details>
     </>
   );
 }

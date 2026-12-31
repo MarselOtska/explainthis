@@ -24,10 +24,11 @@ try {
   await offline.goto(pathToFileURL((await f.path()) + ".html").href);
   await offline.getByText("Next").click();
   assert.equal(await offline.locator("h1").innerText(), "validateBooking");
+  await offline.getByText("Play",{exact:true}).click(); await offline.getByText("Pause",{exact:true}).click();
   await p.keyboard.press("Escape");
   await p.getByText("System design lab").click();
   await p.locator("input[type=range]").first().fill("999");
-  await p.getByText(/100.0% busy/).waitFor();
+  assert.equal(await p.getByText(/100.0% busy/).count(),2);
   await p.keyboard.press("Escape");
   await p.route("http://127.0.0.1:11434/**", (r) =>
     r.fulfill({

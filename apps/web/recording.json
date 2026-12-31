@@ -1,0 +1,229 @@
+{
+  "resourceSpans": [
+    {
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "spanId": "83efb10691674b35",
+              "traceId": "14b73617661a98c012fafac054c85440",
+              "name": "AvailabilityService.checkAvailability",
+              "parentSpanId": "8885f4a4885c9a72",
+              "startTimeUnixNano": "1798752718385620250",
+              "endTimeUnixNano": "1798752718385640209",
+              "status": {
+                "code": 0
+              }
+            },
+            {
+              "spanId": "67eb74eaee00e831",
+              "traceId": "14b73617661a98c012fafac054c85440",
+              "name": "PricingService.calculatePrice",
+              "parentSpanId": "8885f4a4885c9a72",
+              "startTimeUnixNano": "1798752718385764584",
+              "endTimeUnixNano": "1798752718385786000",
+              "status": {
+                "code": 0
+              }
+            },
+            {
+              "spanId": "5f3bf121f554daaf",
+              "traceId": "14b73617661a98c012fafac054c85440",
+              "name": "DatabaseAdapter.insert",
+              "parentSpanId": "3229ab77fdf2d043",
+              "startTimeUnixNano": "1798752718385820000",
+              "endTimeUnixNano": "1798752718385854584",
+              "status": {
+                "code": 0
+              }
+            },
+            {
+              "spanId": "3229ab77fdf2d043",
+              "traceId": "14b73617661a98c012fafac054c85440",
+              "name": "BookingRepository.save",
+              "parentSpanId": "8885f4a4885c9a72",
+              "startTimeUnixNano": "1798752718385798084",
+              "endTimeUnixNano": "1798752718385865084",
+              "status": {
+                "code": 0
+              }
+            },
+            {
+              "spanId": "7c1603ac167e253e",
+              "traceId": "14b73617661a98c012fafac054c85440",
+              "name": "NotificationService.publish",
+              "parentSpanId": "8885f4a4885c9a72",
+              "startTimeUnixNano": "1798752718385874667",
+              "endTimeUnixNano": "1798752718385897542",
+              "status": {
+                "code": 0
+              }
+            },
+            {
+              "spanId": "5e37fa684ee84c0d",
+              "traceId": "14b73617661a98c012fafac054c85440",
+              "name": "BookingHandler.notify",
+              "parentSpanId": "7c1603ac167e253e",
+              "startTimeUnixNano": "1798752718385912084",
+              "endTimeUnixNano": "1798752718385945709",
+              "status": {
+                "code": 0
+              }
+            },
+            {
+              "spanId": "8885f4a4885c9a72",
+              "traceId": "14b73617661a98c012fafac054c85440",
+              "name": "BookingService.reserve",
+              "parentSpanId": "e351454a398c991c",
+              "startTimeUnixNano": "1798752718385591584",
+              "endTimeUnixNano": "1798752718385954125",
+              "status": {
+                "code": 0
+              }
+            },
+            {
+              "spanId": "e351454a398c991c",
+              "traceId": "14b73617661a98c012fafac054c85440",
+              "name": "BookingController.createBooking",
+              "parentSpanId": "0db24c0412a34ee4",
+              "startTimeUnixNano": "1798752718385484209",
+              "endTimeUnixNano": "1798752718385967667",
+              "status": {
+                "code": 0
+              }
+            },
+            {
+              "spanId": "0db24c0412a34ee4",
+              "traceId": "14b73617661a98c012fafac054c85440",
+              "name": "POST /bookings",
+              "startTimeUnixNano": "1798752718378465084",
+              "endTimeUnixNano": "1798752718387057167",
+              "status": {
+                "code": 0
+              }
+            },
+            {
+              "spanId": "04acf4c2e23a4c06",
+              "traceId": "86cc8c9d2778adaffd2e82b9261d91f8",
+              "name": "AvailabilityService.checkAvailability",
+              "parentSpanId": "80661972e5823b25",
+              "startTimeUnixNano": "1798752718390631375",
+              "endTimeUnixNano": "1798752718390740292",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "spanId": "80661972e5823b25",
+              "traceId": "86cc8c9d2778adaffd2e82b9261d91f8",
+              "name": "BookingService.reserve",
+              "parentSpanId": "ce61982af7090c3e",
+              "startTimeUnixNano": "1798752718390621209",
+              "endTimeUnixNano": "1798752718390769834",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "spanId": "ce61982af7090c3e",
+              "traceId": "86cc8c9d2778adaffd2e82b9261d91f8",
+              "name": "BookingController.createBooking",
+              "parentSpanId": "be58ef5d7646e90d",
+              "startTimeUnixNano": "1798752718390603292",
+              "endTimeUnixNano": "1798752718390776375",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "spanId": "be58ef5d7646e90d",
+              "traceId": "86cc8c9d2778adaffd2e82b9261d91f8",
+              "name": "POST /bookings",
+              "startTimeUnixNano": "1798752718390355125",
+              "endTimeUnixNano": "1798752718390940667",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "spanId": "03df55723219d67d",
+              "traceId": "b783b552212cc217800c022d7f6c4dbc",
+              "name": "AvailabilityService.checkAvailability",
+              "parentSpanId": "b58dc5ac0f228743",
+              "startTimeUnixNano": "1798752718391649375",
+              "endTimeUnixNano": "1798752718391654709",
+              "status": {
+                "code": 0
+              }
+            },
+            {
+              "spanId": "c7b051ecc8cce27a",
+              "traceId": "b783b552212cc217800c022d7f6c4dbc",
+              "name": "PricingService.calculatePrice",
+              "parentSpanId": "b58dc5ac0f228743",
+              "startTimeUnixNano": "1798752718391659875",
+              "endTimeUnixNano": "1798752718391665042",
+              "status": {
+                "code": 0
+              }
+            },
+            {
+              "spanId": "aa16636614e60895",
+              "traceId": "b783b552212cc217800c022d7f6c4dbc",
+              "name": "DatabaseAdapter.insert",
+              "parentSpanId": "ed5d7bc4f44b27a3",
+              "startTimeUnixNano": "1798752718391673584",
+              "endTimeUnixNano": "1798752718391705875",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "spanId": "ed5d7bc4f44b27a3",
+              "traceId": "b783b552212cc217800c022d7f6c4dbc",
+              "name": "BookingRepository.save",
+              "parentSpanId": "b58dc5ac0f228743",
+              "startTimeUnixNano": "1798752718391668709",
+              "endTimeUnixNano": "1798752718391711459",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "spanId": "b58dc5ac0f228743",
+              "traceId": "b783b552212cc217800c022d7f6c4dbc",
+              "name": "BookingService.reserve",
+              "parentSpanId": "7898950f1b656439",
+              "startTimeUnixNano": "1798752718391643542",
+              "endTimeUnixNano": "1798752718391714709",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "spanId": "7898950f1b656439",
+              "traceId": "b783b552212cc217800c022d7f6c4dbc",
+              "name": "BookingController.createBooking",
+              "parentSpanId": "83a578ca9d0323f9",
+              "startTimeUnixNano": "1798752718391632250",
+              "endTimeUnixNano": "1798752718391717959",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "spanId": "83a578ca9d0323f9",
+              "traceId": "b783b552212cc217800c022d7f6c4dbc",
+              "name": "POST /bookings",
+              "startTimeUnixNano": "1798752718391526500",
+              "endTimeUnixNano": "1798752718391819000",
+              "status": {
+                "code": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

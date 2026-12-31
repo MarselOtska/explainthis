@@ -14,12 +14,26 @@ Follow a booking from HTTP input to notification and response. Break the databas
 
 ![Eight simulated booking steps in ExplainThis](docs/booking.gif)
 
+## New in 0.3
+
+**[Try a public repository](https://marselotska.github.io/explainthis/?repo=sindresorhus/p-limit)** · [Insights guide](docs/insights.md) · [Benchmark](BENCHMARKS.md)
+
+Open **Insights** to review import cycles, walk a guided tour, compare a public pull request, explore commits or replay measured OpenTelemetry spans. The trace viewer includes three recorded booking requests and accepts local OTLP JSON.
+
+Add an architecture link to your README by replacing `owner/repository` below.
+
+```md
+[Explore architecture with ExplainThis](https://marselotska.github.io/explainthis/?repo=owner/repository)
+```
+
+The link fetches a public source sample from GitHub on open. For private projects use the CLI.
+
 ## Explore your project
 
 With Node 24, install the release tarball directly from GitHub.
 
 ```sh
-npm install -g https://github.com/MarselOtska/explainthis/releases/download/v0.2.0/explainthis-0.2.0.tgz
+npm install -g https://github.com/MarselOtska/explainthis/releases/download/v0.3.0/explainthis-0.3.0.tgz
 explainthis .
 ```
 

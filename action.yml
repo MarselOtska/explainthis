@@ -1,0 +1,17 @@
+name: ExplainThis architecture
+description: Build a static dependency report and upload JSON and SVG artifacts
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - shell: bash
+      run: |
+        npm ci --ignore-scripts --prefix "$GITHUB_ACTION_PATH"
+        node "$GITHUB_ACTION_PATH/scripts/report.mjs" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/explainthis-report"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: explainthis-architecture
+        path: ${{ runner.temp }}/explainthis-report
+        if-no-files-found: error
