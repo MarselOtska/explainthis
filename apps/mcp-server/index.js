@@ -3,7 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { trace } from "../../packages/analyzer/trace.ts";
 export async function serve(data) {
-  const server = new McpServer({ name: "explainthis", version: "0.2.0" });
+  const server = new McpServer({ name: "explainthis", version: "0.3.0" });
   const { symbols, edges, imports, errors } = data;
   const ref = (s) => ({
     id: s.id,

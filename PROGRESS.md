@@ -1,3 +1,2 @@
-# v0.2.0 preview
-
-Compiler-backed calls, static Nest route walks, interactive HTML, public GitHub import, local Ollama UI, six MCP tools, a capacity lab and experimental native parser adapters. VS Code launches an installed CLI. Runtime recording, arbitrary infrastructure editing and full application semantics remain open. Local verification uses a mock Ollama response and a packaged extension without an editor-host test.
+# v0.3.0
+Added GitHub deep links and PR review, commit snapshots, architecture checks, guided tours, a gallery, measured OpenTelemetry recordings and local OTLP replay, animated HTML stories, a topology editor, synthetic benchmark and an opt-in architecture action. See docs/insights.md for sampling limits and assumptions. Runtime capture instruments only the bundled booking app. Live Ollama and full VS Code host validation remain outstanding.

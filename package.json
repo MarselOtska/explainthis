@@ -11,7 +11,9 @@
     "start": "npm run build && node apps/cli/index.js --demo",
     "prebuild": "node apps/cli/index.js --demo --json > apps/web/demo.json",
     "predev": "npm run prebuild",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "record": "tsx scripts/record.ts",
+    "benchmark": "node scripts/benchmark.mjs"
   },
   "bin": {
     "explainthis": "apps/cli/index.js"
@@ -46,8 +48,10 @@
     "vite": "^7.3.8",
     "zod": "^4.6.7"
   },
-  "version": "0.2.0",
+  "version": "0.3.0",
   "devDependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/sdk-trace-base": "2.12",
     "@vscode/vsce": "^4.1.1"
   },
   "overrides": {

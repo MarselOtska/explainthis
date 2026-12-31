@@ -83,7 +83,7 @@ if (!mcp) {
       return res.end();
     }
     res.setHeader("Cache-Control", "no-store");
-    const url = req.url;
+    const url = req.url.split("?")[0];
     if (url === "/project.json") {
       res.setHeader("Content-Type", "application/json");
       return res.end(JSON.stringify(data));

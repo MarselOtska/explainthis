@@ -614,3 +614,123 @@ dialog textarea {
 .toolbar label {
   min-width: 0;
 }
+.insightButton {
+  color: var(--lime);
+  font-weight: 600;
+}
+dialog.wide {
+  width: min(720px, 95vw);
+  max-width: 95vw;
+  max-height: 86dvh;
+  overscroll-behavior: contain;
+}
+dialog.wide nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+dialog.wide button {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+dialog.wide button[aria-pressed="true"] {
+  background: #26361b;
+  color: var(--lime);
+}
+dialog.wide a,
+dialog.wide b {
+  color: var(--lime);
+  overflow-wrap: anywhere;
+}
+dialog.wide h3 {
+  overflow-wrap: anywhere;
+}
+dialog.wide .metric {
+  display: grid;
+  grid-template-columns: 1fr 30% 30px;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.metric meter {
+  width: 100%;
+}
+.spanrow {
+  position: relative;
+  width: 100%;
+  justify-content: space-between;
+  padding: 10px 7px;
+  gap: 10px;
+}
+.spanrow b {
+  white-space: nowrap;
+}
+.spanrow i {
+  position: absolute;
+  height: 3px;
+  bottom: 0;
+  background: #38bdf8;
+  min-width: 2px;
+}
+.wide select {
+  padding: 10px 0;
+}
+.wide label {
+  margin: 6px 0;
+}
+.wide h2 {
+  margin: 18px 0;
+}
+.wide .react-flow__node-default {
+  background: #1b222a;
+  color: white;
+  border: 1px solid #536278;
+}
+.wide .react-flow__handle {
+  opacity: 1;
+  background: var(--lime);
+  height: 10px;
+  width: 10px;
+}
+.wide .react-flow__node.selected {
+  border-color: var(--lime);
+}
+.wide .react-flow__edge-path {
+  stroke: #38bdf8;
+  stroke-width: 2px;
+}
+@media (max-width: 540px) {
+  header label {
+    max-width: 66px;
+  }
+  .insightButton {
+    padding: 3px;
+    font-size: 12px;
+  }
+  header {
+    gap: 2px;
+  }
+  .brand {
+    font-size: 13px;
+  }
+  .wide {
+    padding: 10px;
+  }
+}
+.labcontrols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 10px;
+}
+.labcontrols label {
+  white-space: nowrap;
+}
+.labcontrols input {
+  min-width: 0;
+  padding: 0;
+  accent-color: var(--lime);
+}

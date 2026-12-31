@@ -1,3 +1,4 @@
+import { Insights } from "./insights";
 import { trace } from "../../packages/analyzer/trace";
 import { github, story, Tutor, Lab } from "./extras";
 import React, { useState, useEffect } from "react";
@@ -303,6 +304,31 @@ function App({ initial }: { initial: Data }) {
     setView(v);
     go(0);
   }
+  async function load(name: string, sha?: string) {
+    const files = await github(name, sha);
+    const { analyze } = await import("../../packages/analyzer/index");
+    const result = analyze(files);
+    setP({
+      ...result,
+      files,
+      demo: false,
+      name: sha ? name + " @ " + sha.slice(0, 7) : name,
+    });
+    change(
+      result.symbols.find((s) => s.route)?.id ??
+        (result.symbols.length ? "Calls" : "Imports"),
+    );
+    message("");
+    show("");
+  }
+  useEffect(() => {
+    const name = new URLSearchParams(location.search).get("repo");
+    if (!name) return;
+    setRepo(name);
+    show("Open project");
+    message("Loading…");
+    load(name).catch((e) => message(String(e)));
+  }, []);
   function fit() {
     flow?.fitView({
       padding: 0.13,
@@ -509,6 +535,9 @@ function App({ initial }: { initial: Data }) {
           <ChevronDown />
         </button>
         <div className="space" />
+        <button className="insightButton" onClick={() => show("Insights")}>
+          Insights
+        </button>
         <label>
           <GraduationCap />
           <select
@@ -879,14 +908,31 @@ function App({ initial }: { initial: Data }) {
         </footer>
       )}
       {modal && (
-        <dialog open>
+        <dialog
+          open
+          className={
+            ["Insights", "System design lab"].includes(modal) ? "wide" : ""
+          }
+        >
           <h4>
             {modal}
             <button title="Close" onClick={() => show("")}>
               <X />
             </button>
           </h4>
-          {modal === "System design lab" ? (
+          {modal === "Insights" ? (
+            <Insights
+              data={p}
+              first="Health"
+              load={load}
+              jump={(id) => {
+                change("Calls");
+                go(p.symbols.findIndex((s) => s.id === id));
+                R(true);
+                show("");
+              }}
+            />
+          ) : modal === "System design lab" ? (
             <Lab />
           ) : modal === "Local tutor" && item ? (
             <Tutor
@@ -970,14 +1016,7 @@ function App({ initial }: { initial: Data }) {
                 onClick={async () => {
                   message("Loading…");
                   try {
-                    const files = await github(repo.trim());
-                    const { analyze } =
-                      await import("../../packages/analyzer/index");
-                    const result = analyze(files);
-                    setP({ ...result, files, demo: false, name: repo });
-                    change(result.symbols.length ? "Calls" : "Imports");
-                    message("");
-                    show("");
+                    await load(repo.trim());
                   } catch (e) {
                     message(String(e));
                   }

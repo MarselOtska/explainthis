@@ -1,7 +1,7 @@
 {
   "name": "explainthis-explorer",
   "displayName": "ExplainThis",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "MarselOtska",
   "description": "Explore the current workspace using your local ExplainThis CLI.",
   "engines": {

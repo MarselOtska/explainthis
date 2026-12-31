@@ -19,3 +19,11 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: node tests/mcp.mjs
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./
+      - run: test -s "$RUNNER_TEMP/explainthis-report/architecture.svg"
