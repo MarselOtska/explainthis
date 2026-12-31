@@ -33,6 +33,50 @@ try {
   );
   await page.getByText("Analyze code").click();
   await page.locator(".card").filter({ hasText: "hello" }).waitFor();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.reload();
+  await page.waitForSelector(".card");
+  const dialog = page.locator("dialog");
+  // Where the keyboard focus is: in the dialog, on the page behind it or nowhere.
+  const focus = () =>
+    page.evaluate(() => {
+      const at = document.activeElement;
+      if (!at || at === document.body) return "none";
+      return at.closest("dialog") ? "dialog" : "page";
+    });
+  for (const [name, title] of [
+    ["Export", "Export SVG"],
+    ["Open code", "Open project"],
+    ["Insights", "Insights"],
+    ["System design lab", "System design lab"],
+  ]) {
+    const opener = page.getByRole("button", { name, exact: true });
+    for (const how of ["Escape", "close button"]) {
+      await opener.focus();
+      await page.keyboard.press("Enter");
+      await dialog.getByText(title, { exact: true }).first().waitFor();
+      assert.equal(await focus(), "dialog", `${name} moves the focus`);
+      let inside = 0;
+      for (const key of ["Tab", "Shift+Tab"])
+        for (let i = 0; i < 25; i++) {
+          await page.keyboard.press(key);
+          const at = await focus();
+          assert.notEqual(at, "page", `${key} leaves ${name}`);
+          if (at === "dialog") inside++;
+        }
+      assert.ok(inside > 25, `${name} keeps the focus`);
+      if (how === "Escape") await page.keyboard.press("Escape");
+      else {
+        await dialog.getByTitle("Close").focus();
+        await page.keyboard.press("Enter");
+      }
+      await dialog.waitFor({ state: "detached" });
+      assert.ok(
+        await opener.evaluate((b) => b === document.activeElement),
+        `${how} returns the focus to ${name}`,
+      );
+    }
+  }
   console.log("browser passed");
 } finally {
   await browser.close();

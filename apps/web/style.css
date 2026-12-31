@@ -594,7 +594,11 @@ dialog {
   max-height: 80dvh;
   overflow: auto;
   top: 7vh;
+  bottom: auto;
   width: min(460px, 94vw);
+}
+dialog::backdrop {
+  background: none;
 }
 dialog input {
   background: #0b0d10;
