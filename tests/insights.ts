@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { analyze } from "../packages/analyzer/index.ts";
-import { health, affected, spans } from "../packages/insights/index.ts";
+import {
+  health,
+  affected,
+  spans,
+  unresolvedCalls,
+  unresolvedCountLabel,
+} from "../packages/insights/index.ts";
 import { simulate } from "../packages/insights/simulation.ts";
 import recording from "../apps/web/recording.json";
 test("relative import cycles and breadth-first PR impact", () => {
@@ -51,4 +57,23 @@ test("lab respects topology, cache misses and cycles", () => {
   assert.throws(() =>
     simulate(nodes, [...edges, { source: "2", target: "1" }], values),
   );
+});
+
+test("a selected function counts its unresolved outgoing calls", () => {
+  const graph = analyze({
+    "a.ts": "function f(){ g(); missing(); missing() } function g(){}",
+  });
+  const f = graph.symbols.find((s) => s.name === "f")!;
+  const edges = graph.edges.filter((e) => e.from === f.id);
+  assert.equal(edges.length, 3);
+  assert.ok(edges[0].to);
+  const unresolved = unresolvedCalls(graph, f.id);
+  assert.equal(unresolved.length, 2);
+  assert.deepEqual(
+    unresolved.map((e) => e.call),
+    ["missing", "missing"],
+  );
+  assert.equal(unresolvedCountLabel(0), "0 unresolved calls");
+  assert.equal(unresolvedCountLabel(1), "1 unresolved call");
+  assert.equal(unresolvedCountLabel(2), "2 unresolved calls");
 });

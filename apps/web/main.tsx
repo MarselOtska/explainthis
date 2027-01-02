@@ -51,6 +51,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import type { analyze, Files } from "../../packages/analyzer/index";
+import { unresolvedCalls, unresolvedCountLabel } from "../../packages/insights/index";
 import demoData from "./demo.json";
 import "./style.css";
 type Data = ReturnType<typeof analyze> & {
@@ -820,17 +821,32 @@ function App({ initial }: { initial: Data }) {
                     </div>
                   </>
                 )}
-                <h4>Dependencies</h4>
+                <h4>
+                  Dependencies
+                  {view === "Calls" && (
+                    <small className="unresolved-count">
+                      {unresolvedCountLabel(
+                        unresolvedCalls(p, item.id).length,
+                      )}
+                    </small>
+                  )}
+                </h4>
                 {(imports
                   ? p.imports
                       .filter((e) => e.file === item.file)
                       .map((e) => e.target)
                   : item.calls
-                ).map((c, k) => (
-                  <p key={k}>
-                    <ArrowRight /> {c}
-                  </p>
-                ))}
+                ).map((c, k) => {
+                  const unresolved =
+                    view === "Calls" &&
+                    p.edges.filter((e) => e.from === item.id)[k]?.to === null;
+                  return (
+                    <p key={k}>
+                      <ArrowRight /> {c}
+                      {unresolved && <small> · unresolved</small>}
+                    </p>
+                  );
+                })}
                 {!imports && !item.calls.length && (
                   <p>No direct calls found.</p>
                 )}

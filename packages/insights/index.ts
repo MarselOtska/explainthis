@@ -22,6 +22,12 @@ export function dependencies(graph: Graph, files: string[]) {
   }
   return deps;
 }
+export function unresolvedCalls(graph: Graph, id: string) {
+  return graph.edges.filter((e) => e.from === id && e.to === null);
+}
+export function unresolvedCountLabel(count: number) {
+  return count === 1 ? "1 unresolved call" : `${count} unresolved calls`;
+}
 export function health(g: Graph, files: string[]) {
   const deps = dependencies(g, files);
   const cycles: string[][] = [],
